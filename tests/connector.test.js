@@ -23,7 +23,7 @@ test('embedded card section uses signed iframe URL and exposes no private conten
   });
   assert.equal(section.title, 'Özel Notlarım');
   assert.equal(section.content.type, 'iframe');
-  assert.equal(section.content.url, 'signed:./editor.html?embedded=1&v=20261119-autosave');
+  assert.equal(section.content.url, 'signed:./editor.html?embedded=1&v=20261126-reminders');
   assert.equal(section.icon, 'https://example.com/trello/icon.svg');
   assert.ok(section.content.height <= 1500);
 });
@@ -49,7 +49,20 @@ test('board overview button is signed-in only and opens board modal', async () =
   let options;
   await button.callback({ modal: value => { options = value; } });
   assert.equal(options.title, 'Bu panodaki özel notlarım');
-  assert.equal(options.url, './board.html?v=20261119-autosave');
+  assert.equal(options.url, './board.html?v=20261126-reminders');
+});
+
+test('the earliest private reminder determines the badge, even without notes', async () => {
+  const handler = capabilities()['card-badges'];
+  const past = Date.now() - 1000;
+  const future = Date.now() + 86400000;
+  const record = {reminders: [future, past]};
+  const t = {isMemberSignedIn: () => true, get: async () => record};
+  assert.equal((await handler(t))[0].dynamic().color, 'red');
+  record.reminders = [future];
+  assert.equal((await handler(t))[0].dynamic().color, 'sky');
+  delete record.reminders;
+  assert.equal((await handler(t)).length, 0);
 });
 test('signed-out users get no card section; existing popup remains available for signed-in users', () => {
   const handlers = capabilities();

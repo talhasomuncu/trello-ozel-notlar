@@ -1,4 +1,4 @@
-import { LIMIT, emptyNotes, readNotes, saveNotes, storageSize, moveItem, pastedLines } from './model.js?v=20261119-workflow';
+import { LIMIT, emptyNotes, readNotes, saveNotes, storageSize, moveItem, pastedLines } from './model.js?v=20261126-reminders';
 import { exportText, copyText } from './export.js?v=20261119-directcopy';
 import { createAutosave } from './autosave.js?v=20261119-autosave';
 
@@ -173,6 +173,7 @@ async function load() {
     $('priority').value = draft.priority || 'normal';
     $('next-step').value = draft.nextStep || '';
     applyView();
+    renderReminders();
     renderItems();
     loaded = true;
     autosave?.cancel();
@@ -204,6 +205,70 @@ async function load() {
     $('retry').hidden = false;
   }
   refresh();
+}
+
+let reminderTimer;
+function renderReminders() {
+  clearTimeout(reminderTimer);
+  const times = draft.reminders || [];
+  $('reminder-count').textContent = times.length ? `(${times.length})` : '';
+  $('reminders').replaceChildren();
+  for (const time of times) {
+    const row = document.createElement('li');
+    const label = new Date(time).toLocaleString('tr-TR', {dateStyle: 'medium', timeStyle: 'short'});
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary';
+    remove.textContent = time <= Date.now() ? 'Gördüm' : 'Kaldır';
+    remove.onclick = () => {
+      draft.reminders = draft.reminders.filter(other => other !== time);
+      if (!draft.reminders.length) delete draft.reminders;
+      $('reminder-message').textContent = '';
+      renderReminders();
+      refresh(true);
+    };
+    row.append(label, remove);
+    $('reminders').append(row);
+  }
+  const next = times.find(time => time > Date.now());
+  if ($('reminder-box').open && next) {
+    reminderTimer = setTimeout(renderReminders, Math.min(next - Date.now() + 10, 2147483647));
+  }
+}
+
+function addReminder(time) {
+  const message = $('reminder-message');
+  if (!Number.isFinite(time) || time <= Date.now()) {
+    message.textContent = 'Gelecekte bir tarih ve saat seçin.';
+    return;
+  }
+  if (draft.reminders?.includes(time)) {
+    message.textContent = 'Bu saat için bir hatırlatıcınız var.';
+    return;
+  }
+  draft.reminders = [...(draft.reminders || []), time].sort((a, b) => a - b);
+  message.textContent = '';
+  renderReminders();
+  refresh(true);
+}
+
+$('reminder-box').addEventListener('toggle', () => { renderReminders(); fitSection(); });
+$('add-reminder').onclick = () => addReminder(new Date($('reminder-date').value).getTime());
+for (const button of document.querySelectorAll('[data-days]')) {
+  button.onclick = async () => {
+    try {
+      const {due} = await t.card('due');
+      if (!due) {
+        $('reminder-message').textContent = 'Kartta teslim tarihi yok. Özel tarih ve saat seçebilirsiniz.';
+        return;
+      }
+      const date = new Date(due);
+      date.setDate(date.getDate() - Number(button.dataset.days));
+      addReminder(date.getTime());
+    } catch {
+      $('reminder-message').textContent = 'Teslim tarihi okunamadı. Yeniden deneyin.';
+    }
+  };
 }
 
 $('note').addEventListener('input', () => { draft.note = $('note').value; refresh(true); });

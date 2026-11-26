@@ -4,15 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Özel Notlarım</title>
-  <link rel="stylesheet" href="style.css?v=20261119-autosave">
+  <link rel="stylesheet" href="style.css?v=20261126-reminders">
   <script src="https://p.trellocdn.com/power-up.min.js" defer></script>
-  <script src="editor.js?v=20261119-autosave" type="module"></script>
+  <script src="editor.js?v=20261126-reminders" type="module"></script>
 </head>
 <body>
   <main>
     <p class="privacy">Yalnızca Trello hesabınız görebilir.</p>
     <form id="editor">
       <fieldset id="fields" disabled>
+        <details id="reminder-box">
+          <summary>🔔 Hatırlat <span id="reminder-count"></span></summary>
+          <p class="hint">Teslim tarihinden önce bir zaman veya özel bir tarih seç. Kaydedilen saat sabittir. Uyarıyı panoda yalnızca sen görürsün.</p>
+          <p><button type="button" class="secondary" data-days="1">1 gün önce</button>
+          <button type="button" class="secondary" data-days="7">1 hafta önce</button></p>
+          <label for="reminder-date">Özel tarih ve saat</label>
+          <input id="reminder-date" type="datetime-local">
+          <button type="button" id="add-reminder">Ekle</button>
+          <p id="reminder-message" role="status"></p>
+          <ul id="reminders" aria-label="Kişisel hatırlatıcılar"></ul>
+        </details>
         <div class="personal-fields">
           <label for="priority">KİŞİSEL ÖNCELİK<select id="priority"><option value="low">Düşük</option><option value="normal" selected>Normal</option><option value="high">Yüksek</option></select></label>
           <label for="next-step">SONRAKİ ADIM<input id="next-step" type="text" placeholder="İlk yapacağım iş…"></label>

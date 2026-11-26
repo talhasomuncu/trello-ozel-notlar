@@ -7,6 +7,9 @@ export function validate(value) {
     throw new Error('UNSUPPORTED_DATA');
   }
   const ids = new Set();
+  if (value.reminders !== undefined && (!Array.isArray(value.reminders) ||
+      value.reminders.some(time => !Number.isSafeInteger(time) || !Number.isFinite(new Date(time).getTime())) ||
+      new Set(value.reminders).size !== value.reminders.length)) throw new Error('UNSUPPORTED_DATA');
   if ((value.priority !== undefined && !['low', 'normal', 'high'].includes(value.priority)) ||
       (value.nextStep !== undefined && typeof value.nextStep !== 'string')) throw new Error('UNSUPPORTED_DATA');
   for (const item of value.items) {

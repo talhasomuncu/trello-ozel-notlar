@@ -21,6 +21,7 @@ window.TrelloPowerUp = { iframe: () => ({
   render: callback => callback(),
   sizeTo: async height => { window.testSectionHeight = height; },
   getContext: () => ({ member: 'test-member', card: 'test-card' }),
+  card: async () => ({due: window.testDue}),
   cards: async () => Object.keys(window.testBoardRecords).map(id => ({ id, name: id === 'board-one' ? 'Mekanik çizim' : id, url: 'https://trello.com/c/' + id })),
   navigate: async ({ url }) => { window.testOpenedCard = url; },
   showCard: async id => { window.testOpenedCard = id; },
@@ -105,6 +106,26 @@ async function run(name, binary) {
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     assert.equal(await evaluate(`document.getElementById('status').textContent`), 'Notlarınız hazır.');
+    await evaluate(`(async () => {
+      const $ = id => document.getElementById(id);
+      $('reminder-box').open = true;
+      const quick = document.querySelector('[data-days="1"]');
+      await quick.onclick();
+      if (!$('reminder-message').textContent.includes('teslim tarihi yok')) throw Error('Missing due date');
+      window.testDue = new Date(Date.now() + 3*86400000).toISOString();
+      await quick.onclick();
+      await quick.onclick();
+      if ($('reminders').children.length !== 1) throw Error('Duplicate reminder');
+      $('reminder-date').value = '2099-12-25T10:00';
+      $('add-reminder').click();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (testScope.personalNotes.reminders.length !== 2) throw Error('Private reminder save');
+      while ($('reminders').firstChild) $('reminders').querySelector('button').click();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      if ('reminders' in testScope.personalNotes) throw Error('Remove last reminder');
+      $('reminder-box').open = false;
+      testWrites.length = 0;
+    })()`);
     const result = await evaluate(`(async () => {
       const $ = id => document.getElementById(id);
       const check = (value, message) => { if (!value) throw Error(message); };
