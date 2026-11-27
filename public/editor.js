@@ -1,3 +1,4 @@
+import { calendarFile } from './calendar.js';
 import { LIMIT, emptyNotes, readNotes, saveNotes, storageSize, moveItem, pastedLines } from './model.js?v=20261126-reminders';
 import { exportText, copyText } from './export.js?v=20261119-directcopy';
 import { createAutosave } from './autosave.js?v=20261119-autosave';
@@ -254,6 +255,46 @@ function addReminder(time) {
 
 $('reminder-box').addEventListener('toggle', () => { renderReminders(); fitSection(); });
 $('add-reminder').onclick = () => addReminder(new Date($('reminder-date').value).getTime());
+let eventCard;
+$('outlook').addEventListener('toggle', async () => {
+  fitSection();
+  if (!$('outlook').open) return;
+  $('download-event').disabled = true;
+  $('event-status').textContent = '';
+  $('event-title').textContent = 'Yükleniyor…';
+  try {
+    eventCard = await t.card('name', 'url');
+    if (!eventCard?.name || !eventCard.url) throw Error('NO_CARD');
+    $('event-title').textContent = eventCard.name;
+    $('download-event').disabled = false;
+  } catch {
+    $('event-title').textContent = 'Okunamadı.';
+    $('event-status').textContent = 'Yeniden denemek için Outlook alanını kapatıp açın.';
+  }
+});
+$('download-event').onclick = () => {
+  const date = new Date($('reminder-date').value);
+  if (!(date.getTime() > Date.now())) {
+    $('event-status').textContent = 'Gelecekte bir tarih ve saat seçin.';
+    $('reminder-date').focus();
+    return;
+  }
+  const note = $('event-note').value.trim();
+  if (!note) {
+    $('event-status').textContent = 'Takip notunuzu yazın.';
+    $('event-note').focus();
+    return;
+  }
+  const file = new Blob([calendarFile(eventCard, note, date)], {type: 'text/calendar;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'hatirlatici.ics';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  $('event-status').textContent = 'İnen .ics dosyasını Outlook’ta açıp kaydedin.';
+};
 for (const button of document.querySelectorAll('[data-days]')) {
   button.onclick = async () => {
     try {
@@ -264,6 +305,10 @@ for (const button of document.querySelectorAll('[data-days]')) {
       }
       const date = new Date(due);
       date.setDate(date.getDate() - Number(button.dataset.days));
+      if (date.getTime() > Date.now()) {
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        $('reminder-date').value = local.toISOString().slice(0, 16);
+      }
       addReminder(date.getTime());
     } catch {
       $('reminder-message').textContent = 'Teslim tarihi okunamadı. Yeniden deneyin.';

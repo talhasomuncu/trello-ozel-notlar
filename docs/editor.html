@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Özel Notlarım</title>
-  <link rel="stylesheet" href="style.css?v=20261126-reminders">
+  <link rel="stylesheet" href="style.css?v=20261127-outlook">
   <script src="https://p.trellocdn.com/power-up.min.js" defer></script>
-  <script src="editor.js?v=20261126-reminders" type="module"></script>
+  <script src="editor.js?v=20261127-outlook" type="module"></script>
 </head>
 <body>
   <main>
@@ -20,9 +20,18 @@
           <button type="button" class="secondary" data-days="7">1 hafta önce</button></p>
           <label for="reminder-date">Özel tarih ve saat</label>
           <input id="reminder-date" type="datetime-local">
-          <button type="button" id="add-reminder">Ekle</button>
+          <button type="button" id="add-reminder">Rozet ekle</button>
           <p id="reminder-message" role="status"></p>
           <ul id="reminders" aria-label="Kişisel hatırlatıcılar"></ul>
+          <details id="outlook">
+            <summary>Outlook’a ekle</summary>
+            <p>Etkinlik başlığı: <strong id="event-title"></strong></p>
+            <label for="event-note">Takip notum</label>
+            <textarea id="event-note" rows="3" placeholder="Neyi hatırlamak istiyorsun?"></textarea>
+            <button type="button" id="download-event" disabled>Takvim dosyasını indir</button>
+            <p class="hint">Yukarıdaki tarih ve saat kullanılır. İnen dosyayı Outlook’ta açıp takvimine kaydet.</p>
+            <p id="event-status" role="status"></p>
+          </details>
         </details>
         <div class="personal-fields">
           <label for="priority">KİŞİSEL ÖNCELİK<select id="priority"><option value="low">Düşük</option><option value="normal" selected>Normal</option><option value="high">Yüksek</option></select></label>

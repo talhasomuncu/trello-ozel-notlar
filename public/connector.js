@@ -1,4 +1,4 @@
-const RELEASE = '20261126-reminders';
+const RELEASE = '20261127-outlook';
 const ICON = new URL('icon.svg', window.location.href).href;
 window.TrelloPowerUp.initialize({
   'card-back-section': (t) => {

@@ -23,7 +23,7 @@ test('embedded card section uses signed iframe URL and exposes no private conten
   });
   assert.equal(section.title, 'Özel Notlarım');
   assert.equal(section.content.type, 'iframe');
-  assert.equal(section.content.url, 'signed:./editor.html?embedded=1&v=20261126-reminders');
+  assert.equal(section.content.url, 'signed:./editor.html?embedded=1&v=20261127-outlook');
   assert.equal(section.icon, 'https://example.com/trello/icon.svg');
   assert.ok(section.content.height <= 1500);
 });
@@ -49,7 +49,7 @@ test('board overview button is signed-in only and opens board modal', async () =
   let options;
   await button.callback({ modal: value => { options = value; } });
   assert.equal(options.title, 'Bu panodaki özel notlarım');
-  assert.equal(options.url, './board.html?v=20261126-reminders');
+  assert.equal(options.url, './board.html?v=20261127-outlook');
 });
 
 test('the earliest private reminder determines the badge, even without notes', async () => {
